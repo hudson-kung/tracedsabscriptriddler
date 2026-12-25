@@ -1,6 +1,24 @@
 local gui = script.Parent
 local panel = gui:WaitForChild("PhoneCanvas")
 local inputService = game:GetService("UserInputService")
+local scale = panel:FindFirstChild("DeviceScale") or Instance.new("UIScale")
+scale.Name = "DeviceScale"
+scale.Parent = panel
+local function updateScale()
+ local camera = workspace.CurrentCamera
+ if not camera then return end
+ local size = camera.ViewportSize
+ scale.Scale = math.min(1, math.max(0.1, (size.X - 16) / 308), math.max(0.1, (size.Y - 16) / 540))
+end
+local cameraConnection
+local function watchCamera()
+ if cameraConnection then cameraConnection:Disconnect() end
+ local camera = workspace.CurrentCamera
+ if camera then cameraConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale) end
+ updateScale()
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+watchCamera()
 local pink = Color3.fromRGB(238, 82, 171)
 local off = Color3.fromRGB(64, 59, 75)
 local white = Color3.fromRGB(240, 235, 247)
