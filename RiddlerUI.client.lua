@@ -996,17 +996,35 @@ o103.TextYAlignment = Enum.TextYAlignment.Center
 o103.AutoButtonColor = false
 o103.Rotation = 0
 o103.Parent = o97
-local o104 = Instance.new("LocalScript")
-o104.Name = "Interactions"
-o104.Source = "for _, button in ipairs(script.Parent:GetDescendants()) do\
- if button:IsA(\"TextButton\") and button.Name==\"Toggle\" then\
-  button.Activated:Connect(function()\
-   local knob=button:FindFirstChild(\"Knob\")\
-   local enabled=knob.Position.X.Offset < 10\
-   button.BackgroundColor3=enabled and Color3.fromRGB(238,82,171) or Color3.fromRGB(64,59,75)\
-   knob:TweenPosition(UDim2.fromOffset(enabled and (button.AbsoluteSize.X-20) or 3,3),Enum.EasingDirection.Out,Enum.EasingStyle.Quad,.12,true)\
-  end)\
- end\
-end\
-"
-o104.Parent = o1
+for _, button in ipairs(o1:GetDescendants()) do
+ if button:IsA("TextButton") and button.Name == "Toggle" then
+  button.Activated:Connect(function()
+   local knob = button:FindFirstChild("Knob")
+   local enabled = knob.Position.X.Offset < 10
+   button.BackgroundColor3 = enabled and Color3.fromRGB(238,82,171) or Color3.fromRGB(64,59,75)
+   knob:TweenPosition(UDim2.fromOffset(enabled and (button.AbsoluteSize.X-20) or 3,3), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, .12, true)
+  end)
+ end
+end
+
+local UserInputService = game:GetService("UserInputService")
+o2.Active = true
+local dragging, dragInput, dragStart, startPosition
+o2.InputBegan:Connect(function(input)
+ if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch)
+  and input.Position.Y - o2.AbsolutePosition.Y <= 42 then
+  dragging, dragStart, startPosition = true, input.Position, o2.Position
+  input.Changed:Connect(function()
+   if input.UserInputState == Enum.UserInputState.End then dragging = false end
+  end)
+ end
+end)
+o2.InputChanged:Connect(function(input)
+ if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+end)
+UserInputService.InputChanged:Connect(function(input)
+ if dragging and input == dragInput then
+  local delta = input.Position - dragStart
+  o2.Position = UDim2.new(startPosition.X.Scale, startPosition.X.Offset + delta.X, startPosition.Y.Scale, startPosition.Y.Offset + delta.Y)
+ end
+end)
